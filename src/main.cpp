@@ -1,105 +1,102 @@
 #include <Geode/Geode.hpp>
-#include <Geode/modify/MenuLayer.hpp>
-#include <Geode/ui/Popup.hpp>
+#include <Geode/modify/PauseLayer.hpp>
 
 using namespace geode::prelude;
 
-// UI prototype. Gameplay effects are not implemented in this milestone.
-class MegaHackPopup : public Popup {
-protected:
-    bool init() override {
-        if (!Popup::init(360.f, 270.f)) return false;
-        m_noElasticity = true;
-        setTitle("MEGA HACK MOBILE");
-
-        auto addSection = [this](char const* title, float x, float y) {
-            auto label = CCLabelBMFont::create(title, "goldFont.fnt");
-            label->setScale(.48f);
-            m_mainLayer->addChildAtPosition(label, Anchor::Center, ccp(x, y));
-        };
-
-        auto addOption = [this](char const* title, int tag, float x, float y) {
-            auto label = CCLabelBMFont::create(title, "bigFont.fnt");
-            label->setAnchorPoint(ccp(0.f, .5f));
-            label->setScale(.38f);
-            m_mainLayer->addChildAtPosition(label, Anchor::Center, ccp(x, y));
-
-            auto offSprite = CCSprite::createWithSpriteFrameName("GJ_checkOff_001.png");
-            auto onSprite = CCSprite::createWithSpriteFrameName("GJ_checkOn_001.png");
-            if (!offSprite || !onSprite) return;
-
-            auto toggle = CCMenuItemToggler::create(
-                offSprite, onSprite, this, menu_selector(MegaHackPopup::onOptionToggled)
-            );
-            toggle->setTag(tag);
-            toggle->setScale(.72f);
-            m_buttonMenu->addChildAtPosition(toggle, Anchor::Center, ccp(x + 112.f, y));
-        };
-
-        addSection("GAMEPLAY CHEATS", -85.f, 91.f);
-        addOption("NoClip", 1, -130.f, 62.f);
-        addOption("Infinite Attempts", 2, -130.f, 30.f);
-        addOption("No Death Effect", 3, -130.f, -2.f);
-        addOption("Freeze Player", 4, -130.f, -34.f);
-        addOption("No Particles", 5, -130.f, -66.f);
-
-        addSection("VISUALS", 105.f, 91.f);
-        addOption("Hitboxes", 6, 65.f, 62.f);
-        addOption("Show FPS", 7, 65.f, 30.f);
-        addOption("Show Progress", 8, 65.f, -2.f);
-        addOption("No Camera Shake", 9, 65.f, -34.f);
-        addOption("Show Trajectory", 10, 65.f, -66.f);
-
-        auto note = CCLabelBMFont::create(
-            "Speedhack and more options are coming next", "bigFont.fnt"
-        );
-        note->setScale(.30f);
-        m_mainLayer->addChildAtPosition(note, Anchor::Bottom, ccp(0.f, 7.f));
-        return true;
-    }
-
-    void onOptionToggled(CCObject* sender) {
-        auto toggle = static_cast<CCMenuItemToggler*>(sender);
-        log::info("UI option {} changed to {}. Gameplay implementation is pending.",
-            toggle->getTag(), toggle->isToggled() ? "ON" : "OFF");
-    }
-
+// Окно Mega Hack
+class MegaHackPopup : public FLAlertLayer {
 public:
-    static MegaHackPopup* create() {
-        auto ret = new MegaHackPopup();
-        if (ret->init()) {
-            ret->autorelease();
-            return ret;
-        }
-        delete ret;
-        return nullptr;
+    void showMenu() {
+        FLAlertLayer::create(
+            "MEGA HACK MOBILE",
+            "<cr>ULTIMATE MEGA HACK</c>\n\n"
+            "<cy>GAMEPLAY</c>\n"
+            "NoClip: coming soon\n"
+            "Speedhack: coming soon\n"
+            "Infinite Attempts: coming soon\n\n"
+            "<cy>VISUALS</c>\n"
+            "Hitboxes: coming soon\n"
+            "Show FPS: coming soon\n"
+            "No Camera Shake: coming soon\n\n"
+            "<cr>Mobile Edition</c>",
+            "CLOSE"
+        )->show();
     }
 };
 
-class $modify(MegaHackMenuLayer, MenuLayer) {
-    bool init() {
-        if (!MenuLayer::init()) return false;
-        auto menu = this->getChildByID("main-menu");
-        if (!menu) return true;
+// Кнопка появляется ТОЛЬКО в меню паузы
+class $modify(MegaHackPauseLayer, PauseLayer) {
 
+    void customSetup() {
+        // Сначала создаём стандартное меню паузы
+        PauseLayer::customSetup();
+
+        auto winSize = CCDirector::sharedDirector()->getWinSize();
+
+        // Создаём красную кнопку
         auto sprite = ButtonSprite::create(
-            "MEGA HACK", "goldFont.fnt", "GJ_button_05.png", .8f
+            "MEGA HACK",
+            "goldFont.fnt",
+            "GJ_button_06.png",
+            0.8f
         );
-        sprite->setScale(.65f);
+
+        if (!sprite) {
+            log::error("Mega Hack button creation failed");
+            return;
+        }
+
+        sprite->setScale(0.65f);
+
+        // Создаём отдельное меню кнопки
+        auto menu = CCMenu::create();
+
+        if (!menu) return;
+
+        menu->setPosition(CCPointZero);
+
         auto button = CCMenuItemSpriteExtra::create(
-            sprite, this, menu_selector(MegaHackMenuLayer::onMegaHack)
+            sprite,
+            this,
+            menu_selector(MegaHackPauseLayer::onMegaHack)
         );
+
+        if (!button) return;
+
+        // Позиция справа в меню паузы
+        button->setPosition(
+            ccp(winSize.width - 65.f, winSize.height - 65.f)
+        );
+
         menu->addChild(button);
-        menu->updateLayout();
-        return true;
+
+        // Добавляем кнопку в PauseLayer
+        this->addChild(menu, 1000);
+
+        log::info("Mega Hack pause button created");
     }
 
+    // Действие при нажатии
     void onMegaHack(CCObject*) {
-        MegaHackPopup::create()->show();
+        FLAlertLayer::create(
+            "MEGA HACK MOBILE",
+            "<cr>ULTIMATE MEGA HACK</c>\n\n"
+            "<cy>GAMEPLAY</c>\n"
+            "NoClip: coming soon\n"
+            "Speedhack: coming soon\n"
+            "Infinite Attempts: coming soon\n\n"
+            "<cy>VISUALS</c>\n"
+            "Hitboxes: coming soon\n"
+            "Show FPS: coming soon\n"
+            "No Camera Shake: coming soon\n\n"
+            "<cr>Mobile Edition</c>",
+            "CLOSE"
+        )->show();
     }
 };
 
 $on_mod(Loaded) {
-    log::info("Ultimate Mega Hack Mobile menu loaded.");
+    log::info("Ultimate Mega Hack Mobile loaded!");
 }
+
 
