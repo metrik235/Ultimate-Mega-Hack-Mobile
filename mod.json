@@ -1,0 +1,11 @@
+{
+    "geode": "v5.0.0",
+    "gd": {
+        "android": "2.2081"
+    },
+    "id": "example.ultimate_megahack_mobile",
+    "name": "Ultimate Mega Hack Mobile",
+    "version": "v0.1.0",
+    "developer": "YourName",
+    "description": "Android-first cheat menu framework for Geometry Dash 2.2081."
+}
