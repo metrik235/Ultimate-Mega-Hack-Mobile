@@ -1,11 +1,20 @@
 cmake_minimum_required(VERSION 3.21)
+
+set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
 project(UltimateMegaHackMobile VERSION 0.1.0)
 
-# Generate the project with `geode new` using the installed Geode SDK,
-# then keep the generated SDK/toolchain configuration. This file is a
-# minimal project marker, not a substitute for the SDK-generated template.
-if(NOT DEFINED GEODE_SDK)
-    message(FATAL_ERROR "Geode SDK not configured. Create/configure this project with `geode new` and the Geode CLI.")
+file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS
+    src/*.cpp
+)
+
+add_library(${PROJECT_NAME} SHARED ${SOURCES})
+
+if (NOT DEFINED ENV{GEODE_SDK})
+    message(FATAL_ERROR "Unable to find Geode SDK!")
 endif()
 
-setup_geode_mod()
+add_subdirectory($ENV{GEODE_SDK} ${CMAKE_CURRENT_BINARY_DIR}/geode)
+
+setup_geode_mod(${PROJECT_NAME})
