@@ -3,6 +3,9 @@
 #include <Geode/modify/PauseLayer.hpp>
 #include <Geode/modify/EditorUI.hpp>
 
+#include <algorithm>
+#include <cmath>
+
 using namespace geode::prelude;
 
 class MHButton : public cocos2d::CCLayer {
@@ -12,6 +15,7 @@ protected:
 
     cocos2d::CCPoint m_touchStart;
     cocos2d::CCPoint m_buttonStart;
+
     bool m_dragging = false;
     bool m_moved = false;
 
@@ -25,12 +29,12 @@ protected:
         this->setTouchPriority(-500);
 
         m_circle = cocos2d::CCDrawNode::create();
+
         if (!m_circle)
             return false;
 
         this->addChild(m_circle, 1);
 
-        // Красное внешнее кольцо
         m_circle->drawCircle(
             {27.f, 27.f},
             26.f,
@@ -41,7 +45,6 @@ protected:
             cocos2d::ccc4f(1.f, 0.05f, 0.05f, 1.f)
         );
 
-        // Чёрная внутренняя часть
         m_circle->drawSolidCircle(
             {27.f, 27.f},
             22.f,
@@ -61,7 +64,8 @@ protected:
             this->addChild(m_label, 2);
         }
 
-        auto winSize = cocos2d::CCDirector::sharedDirector()->getWinSize();
+        auto winSize =
+            cocos2d::CCDirector::sharedDirector()->getWinSize();
 
         this->setPosition({
             winSize.width - 45.f,
@@ -94,6 +98,7 @@ protected:
 
         m_dragging = true;
         m_moved = false;
+
         m_touchStart = touch->getLocation();
         m_buttonStart = this->getPosition();
 
@@ -118,7 +123,8 @@ protected:
         if (!m_moved)
             return;
 
-        auto winSize = cocos2d::CCDirector::sharedDirector()->getWinSize();
+        auto winSize =
+            cocos2d::CCDirector::sharedDirector()->getWinSize();
 
         float x = m_buttonStart.x + dx;
         float y = m_buttonStart.y + dy;
@@ -163,7 +169,6 @@ public:
     }
 };
 
-// Главное меню
 class $modify(MegaHackMenu, MenuLayer) {
     bool init() {
         if (!MenuLayer::init())
@@ -179,22 +184,6 @@ class $modify(MegaHackMenu, MenuLayer) {
     }
 };
 
-// Меню паузы
-class $modify(MegaHackPause, PauseLayer) {
-    void customSetup() {
-        PauseLayer::customSetup();
-
-        auto button = MHButton::create();
-
-        if (button) {button->setID("mh-floating-button-menu");
-            this->addChild(button, 10000);
-        }
-
-        return true;
-    }
-};
-
-// Меню паузы
 class $modify(MegaHackPause, PauseLayer) {
     void customSetup() {
         PauseLayer::customSetup();
@@ -208,7 +197,6 @@ class $modify(MegaHackPause, PauseLayer) {
     }
 };
 
-// Редактор уровней
 class $modify(MegaHackEditor, EditorUI) {
     bool init(LevelEditorLayer* editorLayer) {
         if (!EditorUI::init(editorLayer))
@@ -224,5 +212,4 @@ class $modify(MegaHackEditor, EditorUI) {
         return true;
     }
 };
-
 
